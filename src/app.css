@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+      /* ----- Light（白天）----- */
+      --bg:        #f6f4f8;   /* 很浅的淡紫灰，接近截图的“纸感” */
+      --text:      #1f1c22;   /* 深灰黑正文 */
+      --muted:     #6e6a74;   /* 次要文字灰 */
+      --headline:  #5e57cc;   /* 标题淡紫（大 H1） */
+      --accent:    #8d83f3;   /* 装饰条主紫 */
+      --rule-dim:  #d9d5e1;   /* 分隔线浅灰紫 */
+  
+      --container: 56rem;
+      --serif: ui-serif, Georgia, "Times New Roman", Times, "Noto Serif SC", serif;
+      --sans:  system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+               "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  
+      --chip-ring: rgba(17,24,39,.18); /* light 模式下 chips 的描边 */
+      --chip-text: #0f172a;            /* chips 中文字颜色（深色字） */
+    }
+  
+    /* ----- Dark（夜晚，跟随系统）----- */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:        #1b171b;
+        --text:      #e7e3df;
+        --muted:     #c9c3be;
+        --headline:  #c0b8ea;
+        --accent:    #8e7cf7;
+        --rule-dim:  #5c5663;
+  
+        --chip-ring: rgba(0,0,0,.28);
+        --chip-text: #111827; /* 让彩色 chip 在深色下仍用深色文字提高对比 */
+      }
+    }
+  
+    /* 手动覆盖（如果你在 <html> 上设置 data-theme） */
+    :root[data-theme="light"] {
+      --bg:#f6f4f8; --text:#1f1c22; --muted:#6e6a74; --headline:#5e57cc; --accent:#8d83f3; --rule-dim:#d9d5e1;
+      --chip-ring: rgba(17,24,39,.18); --chip-text:#0f172a;
+    }
+    :root[data-theme="dark"] {
+      --bg:#1b171b; --text:#e7e3df; --muted:#c9c3be; --headline:#c0b8ea; --accent:#8e7cf7; --rule-dim:#5c5663;
+      --chip-ring: rgba(0,0,0,.28); --chip-text:#111827;
+    }
+  
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+  a {
+    color: var(--text);
+    @apply underline underline-offset-2 decoration-[var(--muted)];
+  }
+  a:hover { text-decoration-color: var(--text); }
+
+  h1, h2, h3 { font-family: var(--serif); letter-spacing: -0.01em; }
+  h1 { color: var(--headline); @apply text-5xl md:text-6xl font-semibold; }
+  h2 { @apply text-3xl font-semibold mt-14; }
+  h3 { @apply text-xl font-semibold mt-8; }
+
+  p  { @apply leading-relaxed; }
+  hr { border-color: var(--rule-dim); @apply my-8 border-t; }
+}
+
+/* ========= 复用组件 ========= */
+@layer components {
+  .container { max-width: var(--container); @apply mx-auto px-6; }
+  .muted { color: var(--muted); }
+  .stack { @apply space-y-8; }             /* 大块之间的节奏 */
+  .sec   { @apply space-y-3 leading-relaxed; }  /* 每块内部节奏 */
+
+  /* 标题下的“斜切短线”装饰 */
+  .heading-accent { display:flex; gap: .75rem; margin-top: .5rem; align-items:center; }
+  .heading-accent .seg {
+    height: 4px; border-radius: 9999px; transform: skewX(-24deg);
+    box-shadow: 0 1px 0 rgba(0,0,0,.25) inset;
+  }
+  .seg-primary  { background: linear-gradient(90deg, var(--accent), var(--accent)); }
+  .seg-secondary{ background: linear-gradient(90deg, var(--rule-dim), var(--rule-dim)); }
+
+   /* 两列：左侧日期固定宽，右侧内容自适应；小屏自动一列 */
+   .exp-row {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    column-gap: 2rem;
+    row-gap: .25rem;
+  }
+  @media (max-width: 640px) {
+    .exp-row { grid-template-columns: 1fr; }
+  }
+
+  /* Skills 表格布局：左侧类别标签 + 右侧 chips；小屏一列 */
+  .skills-row {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    column-gap: 1rem;
+    row-gap: .5rem;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .skills-row { grid-template-columns: 1fr; }
+  }
+
+  /* 通用 chips */
+  .chips { @apply flex flex-wrap gap-2; }
+  .chip  { @apply inline-flex items-center rounded-md px-2.5 py-1 text-sm font-semibold text-black/90 ring-1 ring-black/20; }
+}
+
+@layer components {
+    /* Projects 列表：每条之间留更舒适的间距 */
+    .project-item { @apply space-y-1; }
+  
+    /* Contact 行：左侧小徽标 + 右侧链接 */
+    .contact-row { @apply flex items-center gap-3; }
+    .contact-pill {
+      /* 小方牌：看起来像“图标”，但不引入外部库 */
+      display:inline-grid; place-items:center;
+      width: 2rem; height: 2rem; border-radius: .5rem;
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--rule-dim);
+      font-weight: 700; font-size: .8rem; letter-spacing: .2px;
+    }
+    /* 三个品牌的小配色（浅/深模式都走变量底色，不会突兀） */
+    .pill-gh  { background: color-mix(in oklab, var(--accent) 24%, transparent); }
+    .pill-dev { background: color-mix(in oklab, #10b981 26%, transparent); }  /* 近似 DEV 绿 */
+    .pill-in  { background: color-mix(in oklab, #0ea5e9 26%, transparent); }  /* 近似 LinkedIn 蓝 */
+  }
+  
+
+/* ========= 可访问性 ========= */
+@layer utilities {
+  .focus-ring { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2; }
+}
+
+
